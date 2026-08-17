@@ -65,9 +65,11 @@ use std::{
 };
 use yansi::{Color, Paint};
 
+mod erc7201;
 pub mod parse;
 mod tree;
 
+pub use erc7201::Erc7201StorageLayout;
 pub use parse::SolImportAlias;
 pub use tree::{Charset, TreeOptions, print};
 
