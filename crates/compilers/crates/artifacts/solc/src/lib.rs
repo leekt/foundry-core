@@ -923,6 +923,10 @@ pub enum EvmVersion {
     Prague,
     Osaka,
     Amsterdam,
+    /// Solidity's experimental `@future` EVM version: every feature scheduled
+    /// or considered for a future fork. Requires `settings.experimental` and a
+    /// compiler that exposes it (0.8.36+); never a default.
+    Future,
 }
 
 impl EvmVersion {
@@ -1011,6 +1015,7 @@ impl EvmVersion {
             Self::Prague => "prague",
             Self::Osaka => "osaka",
             Self::Amsterdam => "amsterdam",
+            Self::Future => "@future",
         }
     }
 
@@ -1082,6 +1087,7 @@ impl FromStr for EvmVersion {
             "prague" => Ok(Self::Prague),
             "osaka" => Ok(Self::Osaka),
             "amsterdam" => Ok(Self::Amsterdam),
+            "@future" | "future" => Ok(Self::Future),
             s => Err(format!("Unknown evm version: {s}")),
         }
     }
@@ -2172,6 +2178,10 @@ mod tests {
             ("0.8.29", EvmVersion::Amsterdam, Some(EvmVersion::Osaka)),
             ("0.8.35", EvmVersion::Amsterdam, Some(EvmVersion::Osaka)),
             ("0.8.36", EvmVersion::Amsterdam, Some(EvmVersion::Amsterdam)),
+            // The experimental `@future` version rides the Amsterdam gate.
+            ("0.8.35", EvmVersion::Future, Some(EvmVersion::Osaka)),
+            ("0.8.36", EvmVersion::Future, Some(EvmVersion::Future)),
+            ("0.8.37", EvmVersion::Future, Some(EvmVersion::Future)),
         ] {
             let version = Version::from_str(solc_version).unwrap();
             assert_eq!(
